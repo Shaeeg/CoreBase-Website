@@ -550,6 +550,81 @@ body {
     100% { transform: scale(1) rotate(360deg); }
 }
 
+/* ---------- Service Filter Pills ---------- */
+.filter-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.55rem 1.1rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #475569;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.filter-pill:hover {
+    border-color: #714B67;
+    color: #714B67;
+    transform: translateY(-1px);
+}
+
+.filter-pill.active {
+    background: linear-gradient(135deg, #714B67, #53374C);
+    color: #ffffff;
+    border-color: #714B67;
+    box-shadow: 0 8px 20px rgba(113, 75, 103, 0.22);
+}
+
+/* ---------- Service Detail Sub-service Card ---------- */
+.subservice-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.875rem;
+    padding: 1rem 1.25rem;
+    transition: all 0.25s ease;
+}
+
+.subservice-item:hover {
+    border-color: rgba(113, 75, 103, 0.35);
+    box-shadow: 0 10px 28px rgba(113, 75, 103, 0.1);
+    transform: translateY(-2px);
+}
+
+/* ---------- Technical Scope Notice ---------- */
+.scope-notice {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.04), rgba(113, 75, 103, 0.07));
+    border: 1px solid rgba(113, 75, 103, 0.2);
+    border-left: 4px solid #FF6600;
+    border-radius: 0.875rem;
+}
+
+/* ---------- Floating WhatsApp Button ---------- */
+.whatsapp-float {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 45;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 9999px;
+    background: #25D366;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 28px rgba(37, 211, 102, 0.38);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.whatsapp-float:hover {
+    background: #1ebe5d;
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 14px 34px rgba(37, 211, 102, 0.48);
+}
+
 /* ---------- Responsive Tweaks ---------- */
 @media (max-width: 768px) {
     .stat-item::after {
@@ -563,6 +638,13 @@ body {
     .hero-particle {
         width: 3px;
         height: 3px;
+    }
+
+    .whatsapp-float {
+        width: 3.15rem;
+        height: 3.15rem;
+        right: 1rem;
+        bottom: 1rem;
     }
 }
 

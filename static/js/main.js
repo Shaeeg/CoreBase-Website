@@ -1,5 +1,6 @@
 const CONTACT_API_URL = 'https://corebase-backend-3wgk.onrender.com/api/contact';
 const TRACK_API_BASE = 'https://corebase-backend-3wgk.onrender.com';
+const SUPPORTED_LANGS = ['az', 'en', 'ru'];
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -35,18 +36,30 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    let storedLang = 'az';
-    try {
-        storedLang = localStorage.getItem('corebase_lang') || 'az';
-    } catch (error) {
-        // localStorage unavailable — default is fine
+    function resolveInitialLang() {
+        const rawUrlLang = new URLSearchParams(window.location.search).get('lang');
+        const urlLang = rawUrlLang ? rawUrlLang.toLowerCase() : null;
+        if (urlLang && SUPPORTED_LANGS.includes(urlLang)) {
+            return urlLang;
+        }
+        try {
+            const saved = localStorage.getItem('corebase_lang');
+            if (saved && SUPPORTED_LANGS.includes(saved)) {
+                return saved;
+            }
+        } catch (error) {
+            // localStorage unavailable (e.g. private browsing / bot) — fall back to default
+        }
+        return 'az';
     }
+
+    const initialLang = resolveInitialLang();
 
     sendBeacon('/api/track/pageview', {
         path: window.location.pathname,
         referrer: document.referrer,
         visitor_id: getVisitorId(),
-        lang: storedLang
+        lang: initialLang
     });
 
     document.addEventListener('click', (e) => {
@@ -61,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- Mobile Menu Toggle ---
     const mobileMenuBtn = document.getElementById('mobileMenuBtn');
     const mobileMenu = document.getElementById('mobileMenu');
-    
+
     if (mobileMenuBtn && mobileMenu) {
         mobileMenuBtn.addEventListener('click', () => {
             mobileMenu.classList.toggle('hidden');
@@ -91,10 +104,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Active Nav Link Highlighting ---
     const navLinks = document.querySelectorAll('.nav-link');
+    const isServiceSubpage = window.location.pathname.includes('/services/');
     const currentFile = window.location.pathname.split('/').pop() || 'index.html';
     navLinks.forEach(link => {
-        const linkFile = link.getAttribute('href').split('#')[0] || 'index.html';
-        if (linkFile === currentFile) {
+        const rawHref = link.getAttribute('href') || '';
+        const cleanHref = rawHref.split('#')[0].replace(/^\.\.\//, '') || 'index.html';
+        if (isServiceSubpage && cleanHref === 'services.html') {
+            link.classList.add('active');
+        } else if (!isServiceSubpage && cleanHref === currentFile) {
             link.classList.add('active');
         }
     });
@@ -102,61 +119,65 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Scroll-Driven Animations (Intersection Observer) ---
     const animatedElements = document.querySelectorAll('.animate-on-scroll, .animate-slide-left, .animate-slide-right, .animate-scale-in');
-    
-    if (animatedElements.length > 0) {
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, {
-            threshold: 0.1,
-            rootMargin: '0px 0px -40px 0px'
-        });
 
-        animatedElements.forEach(el => observer.observe(el));
+    if (animatedElements.length > 0) {
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.08,
+                rootMargin: '0px 0px -30px 0px'
+            });
+
+            animatedElements.forEach(el => observer.observe(el));
+        } else {
+            animatedElements.forEach(el => el.classList.add('visible'));
+        }
     }
 
 
     // --- Stats Counter Animation ---
     const statNumbers = document.querySelectorAll('.stat-number[data-target]');
-    
+
     if (statNumbers.length > 0) {
         let statsAnimated = false;
-        
+
         const animateCounters = () => {
             if (statsAnimated) return;
             statsAnimated = true;
-            
+
             statNumbers.forEach(stat => {
-                const target = parseInt(stat.dataset.target);
-                const suffix = stat.dataset.suffix || '+';
-                const duration = 2000;
+                const target = parseInt(stat.dataset.target, 10);
+                const suffix = stat.dataset.suffix !== undefined ? stat.dataset.suffix : '+';
+                const duration = 1800;
                 const startTime = performance.now();
-                
+
                 const updateCounter = (currentTime) => {
                     const elapsed = currentTime - startTime;
                     const progress = Math.min(elapsed / duration, 1);
-                    
+
                     // Ease out cubic
                     const eased = 1 - Math.pow(1 - progress, 3);
                     const current = Math.round(eased * target);
-                    
+
                     stat.textContent = current.toLocaleString() + suffix;
-                    
+
                     if (progress < 1) {
                         requestAnimationFrame(updateCounter);
                     }
                 };
-                
+
                 requestAnimationFrame(updateCounter);
             });
         };
 
         const statsSection = document.getElementById('statsSection');
-        if (statsSection) {
+        if (statsSection && 'IntersectionObserver' in window) {
             const statsObserver = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
@@ -165,7 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 });
             }, { threshold: 0.3 });
-            
+
             statsObserver.observe(statsSection);
         }
     }
@@ -173,19 +194,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Typed Text Effect ---
     const typedTextEl = document.getElementById('typedText');
-    
+
     if (typedTextEl) {
-        const words = ['Accounting', 'Inventory', 'Sales', 'HR & Payroll', 'CRM', 'eCommerce'];
-        // Azerbaijani translations
-        const wordsAz = ['Mühasibat', 'Anbar', 'Satış', 'İnsan Resursları', 'CRM', 'Elektron Ticarət'];
+        const wordsByLang = {
+            en: ['Odoo ERP & CRM', 'Web & Mobile Apps', 'Cybersecurity', 'Cloud & DevOps', 'AI Automation', 'Data & BI'],
+            az: ['Odoo ERP və CRM', 'Veb və Mobil Tətbiqlər', 'Kibertəhlükəsizlik', 'Bulud və DevOps', 'Süni İntellekt', 'Data və BI'],
+            ru: ['Odoo ERP и CRM', 'Веб и мобильные приложения', 'Кибербезопасность', 'Облако и DevOps', 'AI-автоматизация', 'Аналитика и BI']
+        };
         let wordIndex = 0;
         let charIndex = 0;
         let isDeleting = false;
-        let currentWords = wordsAz;
-        
+        let currentWords = wordsByLang[initialLang] || wordsByLang.az;
+
         const type = () => {
             const currentWord = currentWords[wordIndex];
-            
+
             if (isDeleting) {
                 charIndex--;
                 typedTextEl.textContent = currentWord.substring(0, charIndex);
@@ -193,9 +216,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 charIndex++;
                 typedTextEl.textContent = currentWord.substring(0, charIndex);
             }
-            
+
             let typeSpeed = isDeleting ? 40 : 80;
-            
+
             if (!isDeleting && charIndex === currentWord.length) {
                 typeSpeed = 2000; // pause at end
                 isDeleting = true;
@@ -204,16 +227,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 wordIndex = (wordIndex + 1) % currentWords.length;
                 typeSpeed = 300; // pause before next word
             }
-            
+
             setTimeout(type, typeSpeed);
         };
-        
+
         // Start typing after hero animation
         setTimeout(type, 800);
-        
+
         // Update words when language changes
         window.updateTypedWords = (lang) => {
-            currentWords = lang === 'az' ? wordsAz : words;
+            currentWords = wordsByLang[lang] || wordsByLang.az;
             wordIndex = 0;
             charIndex = 0;
             isDeleting = false;
@@ -223,7 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Hero Floating Particles ---
     const particlesContainer = document.getElementById('heroParticles');
-    
+
     if (particlesContainer) {
         const particleCount = 30;
         for (let i = 0; i < particleCount; i++) {
@@ -240,27 +263,73 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
 
+    // --- Services Hub Filtering & Search (services.html) ---
+    const filterButtons = document.querySelectorAll('.filter-pill[data-filter]');
+    const serviceCards = document.querySelectorAll('.service-category-card');
+    const searchInput = document.getElementById('serviceSearch');
+    const noResultsEl = document.getElementById('noServiceResults');
+    let activeFilter = 'all';
+
+    function applyServiceFilters() {
+        if (serviceCards.length === 0) return;
+        const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        let visibleCount = 0;
+
+        serviceCards.forEach(card => {
+            const group = card.dataset.group || '';
+            const matchesGroup = activeFilter === 'all' || group === activeFilter;
+            const searchableText = (card.textContent + ' ' + (card.dataset.keywords || '')).toLowerCase();
+            const matchesQuery = !query || searchableText.includes(query);
+            const show = matchesGroup && matchesQuery;
+
+            card.classList.toggle('hidden', !show);
+            if (show) {
+                card.classList.add('visible');
+                visibleCount++;
+            }
+        });
+
+        if (noResultsEl) {
+            noResultsEl.classList.toggle('hidden', visibleCount > 0);
+        }
+    }
+
+    if (filterButtons.length > 0) {
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeFilter = btn.dataset.filter || 'all';
+                filterButtons.forEach(b => b.classList.toggle('active', b === btn));
+                applyServiceFilters();
+            });
+        });
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', applyServiceFilters);
+    }
+
+
     // --- Localization (i18n) ---
     const langSwitcher = document.getElementById('langSwitcher');
     const langSwitcherMobile = document.getElementById('langSwitcherMobile');
-    
-    let currentLang = 'az';
-    try {
-        currentLang = localStorage.getItem('corebase_lang') || 'az';
-    } catch (error) {
-        // localStorage unavailable (e.g. private browsing) — fall back to default
-    }
+    const rootPrefix = document.documentElement.dataset.root || '';
+    let activeTranslations = {};
+
+    let currentLang = initialLang;
+    document.documentElement.lang = currentLang;
     if (langSwitcher) langSwitcher.value = currentLang;
     if (langSwitcherMobile) langSwitcherMobile.value = currentLang;
 
     async function loadTranslations(lang) {
+        if (!SUPPORTED_LANGS.includes(lang)) {
+            lang = 'az';
+        }
         try {
-            // Use relative path for GitHub Pages compatibility
-            const basePath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
-            const response = await fetch(`${basePath}static/translations/${lang}.json`);
+            const response = await fetch(`${rootPrefix}static/translations/${lang}.json`);
             if (!response.ok) throw new Error('Network response was not ok');
             const translations = await response.json();
-            
+            activeTranslations = translations;
+
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
                 if (translations[key]) {
@@ -275,7 +344,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
 
+            const titleKey = document.documentElement.dataset.i18nTitle;
+            if (titleKey && translations[titleKey]) {
+                document.title = translations[titleKey];
+            }
 
+            const metaDescEl = document.querySelector('meta[name="description"][data-i18n-meta]');
+            if (metaDescEl) {
+                const metaKey = metaDescEl.getAttribute('data-i18n-meta');
+                if (translations[metaKey]) {
+                    metaDescEl.setAttribute('content', translations[metaKey]);
+                }
+            }
+
+            document.documentElement.lang = lang;
             currentLang = lang;
             try {
                 localStorage.setItem('corebase_lang', lang);
@@ -285,11 +367,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (langSwitcher) langSwitcher.value = lang;
             if (langSwitcherMobile) langSwitcherMobile.value = lang;
-            
+
             // Update typed text words
             if (window.updateTypedWords) {
                 window.updateTypedWords(lang);
             }
+
+            // Re-run service filters so translated text is searchable
+            applyServiceFilters();
 
         } catch (error) {
             console.error('Error loading translations:', error);
@@ -313,14 +398,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (contactForm && formSuccess) {
         contactForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            
+
             const submitBtn = contactForm.querySelector('button[type="submit"]');
             const originalContent = submitBtn.innerHTML;
-            
+            const sendingText = activeTranslations.contact_sending || 'Sending...';
+
             // Loading state
-            submitBtn.innerHTML = '<svg class="animate-spin w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> Sending...';
+            submitBtn.innerHTML = `<svg class="animate-spin w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> ${sendingText}`;
             submitBtn.disabled = true;
-            
+
             const formData = {
                 name: document.getElementById('name').value,
                 company: document.getElementById('company').value,
@@ -354,7 +440,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (error) {
                 console.error('Error submitting form:', error);
                 trackClick('contact_form_submit_error');
-                alert('There was an error submitting the form. Please try again.');
+                alert(activeTranslations.contact_error || 'There was an error submitting the form. Please try again.');
             } finally {
                 submitBtn.innerHTML = originalContent;
                 submitBtn.disabled = false;
