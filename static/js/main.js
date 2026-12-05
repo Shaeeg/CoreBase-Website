@@ -429,6 +429,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     formSuccess.classList.remove('hidden');
                     contactForm.reset();
                     trackClick('contact_form_submit_success');
+                    try {
+                        window.dataLayer = window.dataLayer || [];
+                        window.dataLayer.push({ event: 'contact_form_success' });
+                    } catch (dlError) {
+                        // GTM blocked or dataLayer unavailable — ignore safely
+                    }
 
                     setTimeout(() => {
                         formSuccess.classList.add('hidden');
