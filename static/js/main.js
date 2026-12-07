@@ -5,6 +5,62 @@ const SUPPORTED_LANGS = ['az', 'en', 'ru'];
 document.addEventListener('DOMContentLoaded', () => {
     const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    // --- OS Theme Sync + Manual Dark/Light Toggle ---
+    const themeMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    const themeToggleBtns = document.querySelectorAll('.theme-toggle-btn');
+
+    function getEffectiveTheme() {
+        const attr = document.documentElement.getAttribute('data-theme');
+        if (attr === 'dark' || attr === 'light') return attr;
+        return themeMedia && themeMedia.matches ? 'dark' : 'light';
+    }
+
+    function syncThemeButtons() {
+        const isDark = getEffectiveTheme() === 'dark';
+        themeToggleBtns.forEach(btn => {
+            btn.setAttribute('aria-pressed', String(isDark));
+            btn.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        });
+    }
+
+    try {
+        const savedTheme = localStorage.getItem('corebase_theme');
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+    } catch (error) {
+        // localStorage unavailable — pure OS prefers-color-scheme applies
+    }
+    syncThemeButtons();
+
+    themeToggleBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const nextTheme = getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', nextTheme);
+            try {
+                localStorage.setItem('corebase_theme', nextTheme);
+            } catch (error) {
+                // ignore storage errors
+            }
+            syncThemeButtons();
+        });
+    });
+
+    if (themeMedia && themeMedia.addEventListener) {
+        themeMedia.addEventListener('change', () => {
+            let hasSaved = false;
+            try {
+                hasSaved = Boolean(localStorage.getItem('corebase_theme'));
+            } catch (error) {
+                hasSaved = false;
+            }
+            if (!hasSaved) {
+                document.documentElement.removeAttribute('data-theme');
+                syncThemeButtons();
+            }
+        });
+    }
+
     // --- Analytics (anonymous — no PII, just a random id in localStorage) ---
     function getVisitorId() {
         try {

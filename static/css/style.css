@@ -67,6 +67,7 @@
 html {
     scroll-behavior: smooth;
     font-size: 16px;
+    color-scheme: light dark;
 }
 
 body {
@@ -78,6 +79,7 @@ body {
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 h1, h2, h3, .font-display {
@@ -762,6 +764,429 @@ textarea:focus-visible,
     .glass-card:hover,
     .bento-dark:hover {
         transform: translateY(-3px);
+    }
+}
+
+/* ---------- Automatic OS Dark Mode & Manual Theme Support ---------- */
+/* Applies automatically when OS prefers dark (unless user explicitly chooses light)
+   OR when user explicitly toggles dark mode via data-theme="dark". */
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+html[data-theme="light"] {
+    color-scheme: light;
+}
+
+/* Theme toggle button in navbar */
+.theme-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #E2E8F0;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.theme-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+
+.theme-icon-sun {
+    display: none;
+}
+
+.theme-icon-moon {
+    display: block;
+}
+
+html[data-theme="dark"] .theme-icon-sun {
+    display: block;
+}
+
+html[data-theme="dark"] .theme-icon-moon {
+    display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) .theme-icon-sun {
+        display: block;
+    }
+
+    html:not([data-theme="light"]) .theme-icon-moon {
+        display: none;
+    }
+}
+
+/* Core Dark Mode Surface & Elevation Tokens */
+html[data-theme="dark"] body,
+html[data-theme="dark"] .bg-slate-50,
+html[data-theme="dark"] .bg-gray-50 {
+    background-color: #0B1120 !important;
+    color: #E2E8F0 !important;
+}
+
+html[data-theme="dark"] .bg-white {
+    background-color: #162036 !important;
+}
+
+html[data-theme="dark"] section.bg-white {
+    background-color: #111A2E !important;
+}
+
+html[data-theme="dark"] .bg-slate-100 {
+    background-color: #1E293B !important;
+}
+
+html[data-theme="dark"] .border-slate-200,
+html[data-theme="dark"] .border-slate-200\/80,
+html[data-theme="dark"] .border-slate-200\/70,
+html[data-theme="dark"] .border-slate-100,
+html[data-theme="dark"] .border-gray-200,
+html[data-theme="dark"] .border-gray-100 {
+    border-color: #293548 !important;
+}
+
+html[data-theme="dark"] .text-navy,
+html[data-theme="dark"] .text-slate-900,
+html[data-theme="dark"] .text-slate-800,
+html[data-theme="dark"] .text-gray-900,
+html[data-theme="dark"] .text-gray-800 {
+    color: #F1F5F9 !important;
+}
+
+html[data-theme="dark"] .text-slate-600,
+html[data-theme="dark"] .text-slate-500,
+html[data-theme="dark"] .text-gray-600,
+html[data-theme="dark"] .text-gray-500 {
+    color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .text-odoo {
+    color: #D4A5C8 !important;
+}
+
+html[data-theme="dark"] .hover\:text-odoo:hover,
+html[data-theme="dark"] .group:hover .group-hover\:text-odoo {
+    color: #FFB078 !important;
+}
+
+html[data-theme="dark"] .eyebrow-pill {
+    background: rgba(154, 110, 142, 0.18);
+    color: #E9D5E4;
+    border-color: rgba(154, 110, 142, 0.35);
+}
+
+html[data-theme="dark"] .glass-card,
+html[data-theme="dark"] .value-card,
+html[data-theme="dark"] .subservice-item {
+    background-color: #1A2642 !important;
+    border-color: #334155 !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.36);
+}
+
+html[data-theme="dark"] .filter-dock {
+    background: rgba(22, 32, 54, 0.96);
+    border-color: #334155;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48);
+}
+
+html[data-theme="dark"] .filter-pill {
+    background: #0F172A;
+    color: #CBD5E1;
+    border-color: #334155;
+}
+
+html[data-theme="dark"] .filter-pill:hover {
+    background: #1E293B;
+    color: #FFFFFF;
+    border-color: #9A6E8E;
+}
+
+html[data-theme="dark"] .filter-pill.active {
+    background: linear-gradient(135deg, #7C5271, #53374C);
+    color: #FFFFFF;
+    border-color: #9A6E8E;
+}
+
+html[data-theme="dark"] #serviceSearch {
+    background-color: #0B1120 !important;
+    border-color: #334155 !important;
+    color: #F1F5F9 !important;
+}
+
+html[data-theme="dark"] #serviceSearch::placeholder {
+    color: #94A3B8;
+}
+
+html[data-theme="dark"] #serviceResultCount {
+    background-color: rgba(154, 110, 142, 0.16) !important;
+    border-color: rgba(154, 110, 142, 0.35) !important;
+    color: #E9D5E4 !important;
+}
+
+html[data-theme="dark"] .bg-purple-100,
+html[data-theme="dark"] .bg-purple-50 {
+    background-color: rgba(154, 110, 142, 0.2) !important;
+}
+
+html[data-theme="dark"] .bg-indigo-100 {
+    background-color: rgba(129, 140, 248, 0.2) !important;
+    color: #C7D2FE !important;
+}
+
+html[data-theme="dark"] .bg-rose-100 {
+    background-color: rgba(251, 113, 133, 0.2) !important;
+    color: #FECDD3 !important;
+}
+
+html[data-theme="dark"] .bg-sky-100 {
+    background-color: rgba(56, 189, 248, 0.2) !important;
+    color: #BAE6FD !important;
+}
+
+html[data-theme="dark"] .bg-violet-100 {
+    background-color: rgba(167, 139, 250, 0.2) !important;
+    color: #DDD6FE !important;
+}
+
+html[data-theme="dark"] .bg-amber-100 {
+    background-color: rgba(251, 191, 36, 0.2) !important;
+    color: #FDE68A !important;
+}
+
+html[data-theme="dark"] .bg-orange-100 {
+    background-color: rgba(255, 133, 51, 0.2) !important;
+    color: #FFB078 !important;
+}
+
+html[data-theme="dark"] .form-input {
+    background-color: #0B1120;
+    border-color: #334155;
+    color: #F1F5F9;
+}
+
+html[data-theme="dark"] .form-input:focus {
+    background-color: #0F172A;
+    border-color: #9A6E8E;
+    box-shadow: 0 0 0 4px rgba(154, 110, 142, 0.22);
+}
+
+html[data-theme="dark"] .form-label {
+    color: #94A3B8;
+}
+
+html[data-theme="dark"] .form-input:focus ~ .form-label,
+html[data-theme="dark"] .form-input:not(:placeholder-shown) ~ .form-label {
+    background-color: #162036;
+    color: #E9D5E4;
+}
+
+html[data-theme="dark"] .scope-notice {
+    background: linear-gradient(135deg, rgba(154, 110, 142, 0.14), rgba(15, 23, 42, 0.88));
+    border-color: rgba(154, 110, 142, 0.34);
+}
+
+html[data-theme="dark"] #formSuccess {
+    background-color: rgba(21, 128, 61, 0.2) !important;
+    border-color: rgba(34, 197, 94, 0.38) !important;
+    color: #BBF7D0 !important;
+}
+
+html[data-theme="dark"] #formError {
+    background-color: rgba(185, 28, 28, 0.22) !important;
+    border-color: rgba(248, 113, 113, 0.38) !important;
+    color: #FECACA !important;
+}
+
+/* Automatic Dark Mode Following OS prefers-color-scheme: dark */
+@media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) body,
+    html:not([data-theme="light"]) .bg-slate-50,
+    html:not([data-theme="light"]) .bg-gray-50 {
+        background-color: #0B1120 !important;
+        color: #E2E8F0 !important;
+    }
+
+    html:not([data-theme="light"]) .bg-white {
+        background-color: #162036 !important;
+    }
+
+    html:not([data-theme="light"]) section.bg-white {
+        background-color: #111A2E !important;
+    }
+
+    html:not([data-theme="light"]) .bg-slate-100 {
+        background-color: #1E293B !important;
+    }
+
+    html:not([data-theme="light"]) .border-slate-200,
+    html:not([data-theme="light"]) .border-slate-200\/80,
+    html:not([data-theme="light"]) .border-slate-200\/70,
+    html:not([data-theme="light"]) .border-slate-100,
+    html:not([data-theme="light"]) .border-gray-200,
+    html:not([data-theme="light"]) .border-gray-100 {
+        border-color: #293548 !important;
+    }
+
+    html:not([data-theme="light"]) .text-navy,
+    html:not([data-theme="light"]) .text-slate-900,
+    html:not([data-theme="light"]) .text-slate-800,
+    html:not([data-theme="light"]) .text-gray-900,
+    html:not([data-theme="light"]) .text-gray-800 {
+        color: #F1F5F9 !important;
+    }
+
+    html:not([data-theme="light"]) .text-slate-600,
+    html:not([data-theme="light"]) .text-slate-500,
+    html:not([data-theme="light"]) .text-gray-600,
+    html:not([data-theme="light"]) .text-gray-500 {
+        color: #94A3B8 !important;
+    }
+
+    html:not([data-theme="light"]) .text-odoo {
+        color: #D4A5C8 !important;
+    }
+
+    html:not([data-theme="light"]) .hover\:text-odoo:hover,
+    html:not([data-theme="light"]) .group:hover .group-hover\:text-odoo {
+        color: #FFB078 !important;
+    }
+
+    html:not([data-theme="light"]) .eyebrow-pill {
+        background: rgba(154, 110, 142, 0.18);
+        color: #E9D5E4;
+        border-color: rgba(154, 110, 142, 0.35);
+    }
+
+    html:not([data-theme="light"]) .glass-card,
+    html:not([data-theme="light"]) .value-card,
+    html:not([data-theme="light"]) .subservice-item {
+        background-color: #1A2642 !important;
+        border-color: #334155 !important;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.36);
+    }
+
+    html:not([data-theme="light"]) .filter-dock {
+        background: rgba(22, 32, 54, 0.96);
+        border-color: #334155;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48);
+    }
+
+    html:not([data-theme="light"]) .filter-pill {
+        background: #0F172A;
+        color: #CBD5E1;
+        border-color: #334155;
+    }
+
+    html:not([data-theme="light"]) .filter-pill:hover {
+        background: #1E293B;
+        color: #FFFFFF;
+        border-color: #9A6E8E;
+    }
+
+    html:not([data-theme="light"]) .filter-pill.active {
+        background: linear-gradient(135deg, #7C5271, #53374C);
+        color: #FFFFFF;
+        border-color: #9A6E8E;
+    }
+
+    html:not([data-theme="light"]) #serviceSearch {
+        background-color: #0B1120 !important;
+        border-color: #334155 !important;
+        color: #F1F5F9 !important;
+    }
+
+    html:not([data-theme="light"]) #serviceSearch::placeholder {
+        color: #94A3B8;
+    }
+
+    html:not([data-theme="light"]) #serviceResultCount {
+        background-color: rgba(154, 110, 142, 0.16) !important;
+        border-color: rgba(154, 110, 142, 0.35) !important;
+        color: #E9D5E4 !important;
+    }
+
+    html:not([data-theme="light"]) .bg-purple-100,
+    html:not([data-theme="light"]) .bg-purple-50 {
+        background-color: rgba(154, 110, 142, 0.2) !important;
+    }
+
+    html:not([data-theme="light"]) .bg-indigo-100 {
+        background-color: rgba(129, 140, 248, 0.2) !important;
+        color: #C7D2FE !important;
+    }
+
+    html:not([data-theme="light"]) .bg-rose-100 {
+        background-color: rgba(251, 113, 133, 0.2) !important;
+        color: #FECDD3 !important;
+    }
+
+    html:not([data-theme="light"]) .bg-sky-100 {
+        background-color: rgba(56, 189, 248, 0.2) !important;
+        color: #BAE6FD !important;
+    }
+
+    html:not([data-theme="light"]) .bg-violet-100 {
+        background-color: rgba(167, 139, 250, 0.2) !important;
+        color: #DDD6FE !important;
+    }
+
+    html:not([data-theme="light"]) .bg-amber-100 {
+        background-color: rgba(251, 191, 36, 0.2) !important;
+        color: #FDE68A !important;
+    }
+
+    html:not([data-theme="light"]) .bg-orange-100 {
+        background-color: rgba(255, 133, 51, 0.2) !important;
+        color: #FFB078 !important;
+    }
+
+    html:not([data-theme="light"]) .form-input {
+        background-color: #0B1120;
+        border-color: #334155;
+        color: #F1F5F9;
+    }
+
+    html:not([data-theme="light"]) .form-input:focus {
+        background-color: #0F172A;
+        border-color: #9A6E8E;
+        box-shadow: 0 0 0 4px rgba(154, 110, 142, 0.22);
+    }
+
+    html:not([data-theme="light"]) .form-label {
+        color: #94A3B8;
+    }
+
+    html:not([data-theme="light"]) .form-input:focus ~ .form-label,
+    html:not([data-theme="light"]) .form-input:not(:placeholder-shown) ~ .form-label {
+        background-color: #162036;
+        color: #E9D5E4;
+    }
+
+    html:not([data-theme="light"]) .scope-notice {
+        background: linear-gradient(135deg, rgba(154, 110, 142, 0.14), rgba(15, 23, 42, 0.88));
+        border-color: rgba(154, 110, 142, 0.34);
+    }
+
+    html:not([data-theme="light"]) #formSuccess {
+        background-color: rgba(21, 128, 61, 0.2) !important;
+        border-color: rgba(34, 197, 94, 0.38) !important;
+        color: #BBF7D0 !important;
+    }
+
+    html:not([data-theme="light"]) #formError {
+        background-color: rgba(185, 28, 28, 0.22) !important;
+        border-color: rgba(248, 113, 113, 0.38) !important;
+        color: #FECACA !important;
     }
 }
 
