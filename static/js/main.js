@@ -3,6 +3,7 @@ const TRACK_API_BASE = 'https://corebase-backend-3wgk.onrender.com';
 const SUPPORTED_LANGS = ['az', 'en', 'ru'];
 
 document.addEventListener('DOMContentLoaded', () => {
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // --- Analytics (anonymous — no PII, just a random id in localStorage) ---
     function getVisitorId() {
@@ -71,35 +72,55 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
 
-    // --- Mobile Menu Toggle ---
+    // --- Mobile Menu Toggle (with aria-expanded + Escape support) ---
     const mobileMenuBtn = document.getElementById('mobileMenuBtn');
     const mobileMenu = document.getElementById('mobileMenu');
 
     if (mobileMenuBtn && mobileMenu) {
+        const setMenuOpen = (isOpen) => {
+            mobileMenu.classList.toggle('hidden', !isOpen);
+            mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+        };
+
         mobileMenuBtn.addEventListener('click', () => {
-            mobileMenu.classList.toggle('hidden');
+            const isCurrentlyHidden = mobileMenu.classList.contains('hidden');
+            setMenuOpen(isCurrentlyHidden);
         });
 
         const mobileLinks = mobileMenu.querySelectorAll('a');
         mobileLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                mobileMenu.classList.add('hidden');
-            });
+            link.addEventListener('click', () => setMenuOpen(false));
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !mobileMenu.classList.contains('hidden')) {
+                setMenuOpen(false);
+                mobileMenuBtn.focus();
+            }
         });
     }
 
-    // --- Navbar Scroll Effect ---
+    // --- Navbar Scroll Effect & Back-to-Top Button ---
     const navbar = document.querySelector('.navbar');
-    if (navbar) {
+    const backToTopBtn = document.getElementById('backToTop');
+    if (navbar || backToTopBtn) {
         const handleScroll = () => {
-            if (window.scrollY > 50) {
-                navbar.classList.add('scrolled');
-            } else {
-                navbar.classList.remove('scrolled');
+            const y = window.scrollY;
+            if (navbar) {
+                navbar.classList.toggle('scrolled', y > 40);
+            }
+            if (backToTopBtn) {
+                backToTopBtn.classList.toggle('visible', y > 420);
             }
         };
         window.addEventListener('scroll', handleScroll, { passive: true });
-        handleScroll(); // run on load
+        handleScroll();
+    }
+
+    if (backToTopBtn) {
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        });
     }
 
     // --- Active Nav Link Highlighting ---
@@ -111,8 +132,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const cleanHref = rawHref.split('#')[0].replace(/^\.\.\//, '') || 'index.html';
         if (isServiceSubpage && cleanHref === 'services.html') {
             link.classList.add('active');
+            link.setAttribute('aria-current', 'page');
         } else if (!isServiceSubpage && cleanHref === currentFile) {
             link.classList.add('active');
+            link.setAttribute('aria-current', 'page');
         }
     });
 
@@ -121,7 +144,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const animatedElements = document.querySelectorAll('.animate-on-scroll, .animate-slide-left, .animate-slide-right, .animate-scale-in');
 
     if (animatedElements.length > 0) {
-        if ('IntersectionObserver' in window) {
+        if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+            animatedElements.forEach(el => el.classList.add('visible'));
+        } else {
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
@@ -135,8 +160,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             animatedElements.forEach(el => observer.observe(el));
-        } else {
-            animatedElements.forEach(el => el.classList.add('visible'));
         }
     }
 
@@ -147,21 +170,32 @@ document.addEventListener('DOMContentLoaded', () => {
     if (statNumbers.length > 0) {
         let statsAnimated = false;
 
+        const setFinalStats = () => {
+            statNumbers.forEach(stat => {
+                const target = parseInt(stat.dataset.target, 10);
+                const suffix = stat.dataset.suffix !== undefined ? stat.dataset.suffix : '+';
+                stat.textContent = target.toLocaleString() + suffix;
+            });
+        };
+
         const animateCounters = () => {
             if (statsAnimated) return;
             statsAnimated = true;
 
+            if (prefersReducedMotion) {
+                setFinalStats();
+                return;
+            }
+
             statNumbers.forEach(stat => {
                 const target = parseInt(stat.dataset.target, 10);
                 const suffix = stat.dataset.suffix !== undefined ? stat.dataset.suffix : '+';
-                const duration = 1800;
+                const duration = 1600;
                 const startTime = performance.now();
 
                 const updateCounter = (currentTime) => {
                     const elapsed = currentTime - startTime;
                     const progress = Math.min(elapsed / duration, 1);
-
-                    // Ease out cubic
                     const eased = 1 - Math.pow(1 - progress, 3);
                     const current = Math.round(eased * target);
 
@@ -177,7 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         const statsSection = document.getElementById('statsSection');
-        if (statsSection && 'IntersectionObserver' in window) {
+        if (statsSection && 'IntersectionObserver' in window && !prefersReducedMotion) {
             const statsObserver = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
@@ -188,6 +222,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }, { threshold: 0.3 });
 
             statsObserver.observe(statsSection);
+        } else {
+            setFinalStats();
         }
     }
 
@@ -206,40 +242,45 @@ document.addEventListener('DOMContentLoaded', () => {
         let isDeleting = false;
         let currentWords = wordsByLang[initialLang] || wordsByLang.az;
 
-        const type = () => {
-            const currentWord = currentWords[wordIndex];
+        if (prefersReducedMotion) {
+            typedTextEl.textContent = currentWords[0];
+        } else {
+            const type = () => {
+                const currentWord = currentWords[wordIndex];
 
-            if (isDeleting) {
-                charIndex--;
-                typedTextEl.textContent = currentWord.substring(0, charIndex);
-            } else {
-                charIndex++;
-                typedTextEl.textContent = currentWord.substring(0, charIndex);
-            }
+                if (isDeleting) {
+                    charIndex--;
+                    typedTextEl.textContent = currentWord.substring(0, charIndex);
+                } else {
+                    charIndex++;
+                    typedTextEl.textContent = currentWord.substring(0, charIndex);
+                }
 
-            let typeSpeed = isDeleting ? 40 : 80;
+                let typeSpeed = isDeleting ? 40 : 80;
 
-            if (!isDeleting && charIndex === currentWord.length) {
-                typeSpeed = 2000; // pause at end
-                isDeleting = true;
-            } else if (isDeleting && charIndex === 0) {
-                isDeleting = false;
-                wordIndex = (wordIndex + 1) % currentWords.length;
-                typeSpeed = 300; // pause before next word
-            }
+                if (!isDeleting && charIndex === currentWord.length) {
+                    typeSpeed = 2000;
+                    isDeleting = true;
+                } else if (isDeleting && charIndex === 0) {
+                    isDeleting = false;
+                    wordIndex = (wordIndex + 1) % currentWords.length;
+                    typeSpeed = 300;
+                }
 
-            setTimeout(type, typeSpeed);
-        };
+                setTimeout(type, typeSpeed);
+            };
 
-        // Start typing after hero animation
-        setTimeout(type, 800);
+            setTimeout(type, 800);
+        }
 
-        // Update words when language changes
         window.updateTypedWords = (lang) => {
             currentWords = wordsByLang[lang] || wordsByLang.az;
             wordIndex = 0;
             charIndex = 0;
             isDeleting = false;
+            if (prefersReducedMotion) {
+                typedTextEl.textContent = currentWords[0];
+            }
         };
     }
 
@@ -247,8 +288,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- Hero Floating Particles ---
     const particlesContainer = document.getElementById('heroParticles');
 
-    if (particlesContainer) {
-        const particleCount = 30;
+    if (particlesContainer && !prefersReducedMotion) {
+        const particleCount = 24;
         for (let i = 0; i < particleCount; i++) {
             const particle = document.createElement('div');
             particle.classList.add('hero-particle');
@@ -268,6 +309,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const serviceCards = document.querySelectorAll('.service-category-card');
     const searchInput = document.getElementById('serviceSearch');
     const noResultsEl = document.getElementById('noServiceResults');
+    const resultCountEl = document.getElementById('serviceResultCount');
     let activeFilter = 'all';
 
     function applyServiceFilters() {
@@ -289,6 +331,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
+        if (resultCountEl) {
+            resultCountEl.textContent = `${visibleCount} / ${serviceCards.length}`;
+        }
+
         if (noResultsEl) {
             noResultsEl.classList.toggle('hidden', visibleCount > 0);
         }
@@ -298,7 +344,11 @@ document.addEventListener('DOMContentLoaded', () => {
         filterButtons.forEach(btn => {
             btn.addEventListener('click', () => {
                 activeFilter = btn.dataset.filter || 'all';
-                filterButtons.forEach(b => b.classList.toggle('active', b === btn));
+                filterButtons.forEach(b => {
+                    const isActive = b === btn;
+                    b.classList.toggle('active', isActive);
+                    b.setAttribute('aria-pressed', String(isActive));
+                });
                 applyServiceFilters();
             });
         });
@@ -368,12 +418,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (langSwitcher) langSwitcher.value = lang;
             if (langSwitcherMobile) langSwitcherMobile.value = lang;
 
-            // Update typed text words
             if (window.updateTypedWords) {
                 window.updateTypedWords(lang);
             }
 
-            // Re-run service filters so translated text is searchable
             applyServiceFilters();
 
         } catch (error) {
@@ -394,10 +442,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- Contact Form Submission ---
     const contactForm = document.getElementById('contactForm');
     const formSuccess = document.getElementById('formSuccess');
+    const formError = document.getElementById('formError');
 
     if (contactForm && formSuccess) {
         contactForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+
+            if (formError) formError.classList.add('hidden');
+            formSuccess.classList.add('hidden');
 
             const submitBtn = contactForm.querySelector('button[type="submit"]');
             const originalContent = submitBtn.innerHTML;
@@ -438,7 +490,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     setTimeout(() => {
                         formSuccess.classList.add('hidden');
-                    }, 5000);
+                    }, 6000);
                 } else {
                     throw new Error(result.error || 'Form submission failed');
                 }
@@ -446,7 +498,11 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (error) {
                 console.error('Error submitting form:', error);
                 trackClick('contact_form_submit_error');
-                alert(activeTranslations.contact_error || 'There was an error submitting the form. Please try again.');
+                if (formError) {
+                    formError.classList.remove('hidden');
+                } else {
+                    alert(activeTranslations.contact_error || 'There was an error submitting the form. Please try again.');
+                }
             } finally {
                 submitBtn.innerHTML = originalContent;
                 submitBtn.disabled = false;

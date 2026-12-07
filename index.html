@@ -45,8 +45,11 @@
 
 <body class="font-sans text-gray-800 bg-gray-50 flex flex-col min-h-screen">
 
+    <!-- Skip to Main Content -->
+    <a href="#main-content" class="skip-link" data-i18n="skip_to_content">Skip to main content</a>
+
     <!-- Navbar -->
-    <nav class="navbar bg-navy text-white sticky top-0 z-50">
+    <nav class="navbar bg-navy text-white sticky top-0 z-50" aria-label="Main navigation">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-20">
                 <div class="flex items-center">
@@ -98,7 +101,7 @@
                     <!-- Language Switcher -->
                     <div class="relative ml-2">
                         <select id="langSwitcher" aria-label="Language"
-                            class="bg-navy-light text-white border border-gray-600 rounded-lg py-1.5 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-odoo cursor-pointer appearance-none pr-7"
+                            class="bg-navy-light text-white border border-slate-600 rounded-lg min-h-[40px] py-1.5 px-3 text-sm font-medium focus:outline-none cursor-pointer appearance-none pr-8"
                             style="background-image: url('data:image/svg+xml;utf8,<svg fill='white' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'><path d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z'/></svg>'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1rem;">
                             <option value="az" class="text-black">AZ</option>
                             <option value="en" class="text-black">EN</option>
@@ -113,8 +116,9 @@
                 </div>
                 <!-- Mobile menu button -->
                 <div class="md:hidden flex items-center">
-                    <button id="mobileMenuBtn" aria-label="Toggle Menu" class="text-gray-300 hover:text-white focus:outline-none p-2">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <button id="mobileMenuBtn" type="button" aria-label="Toggle Menu" aria-expanded="false" aria-controls="mobileMenu"
+                        class="text-gray-200 hover:text-white p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         </svg>
                     </button>
@@ -122,27 +126,34 @@
             </div>
         </div>
         <!-- Mobile Menu -->
-        <div id="mobileMenu" class="hidden md:hidden bg-navy-light pb-4 px-4 border-t border-gray-800">
-            <a href="index.html" class="block py-3 text-gray-300 hover:text-white border-b border-gray-800" data-i18n="nav_home">Home</a>
-            <a href="services.html" class="block py-3 text-gray-300 hover:text-white border-b border-gray-800" data-i18n="nav_solutions">Services</a>
-            <a href="about.html" class="block py-3 text-gray-300 hover:text-white border-b border-gray-800" data-i18n="nav_about">About Us</a>
-            <a href="#contact" class="block py-3 text-gray-300 hover:text-white border-b border-gray-800" data-i18n="nav_contact">Contact</a>
+        <div id="mobileMenu" class="hidden md:hidden bg-navy-light pb-5 px-4 border-t border-slate-800 shadow-xl">
+            <a href="index.html" class="block py-3.5 text-gray-200 hover:text-white border-b border-slate-800 font-medium" data-i18n="nav_home">Home</a>
+            <a href="services.html" class="block py-3.5 text-gray-200 hover:text-white border-b border-slate-800 font-medium" data-i18n="nav_solutions">Services</a>
+            <a href="about.html" class="block py-3.5 text-gray-200 hover:text-white border-b border-slate-800 font-medium" data-i18n="nav_about">About Us</a>
+            <a href="#contact" class="block py-3.5 text-gray-200 hover:text-white border-b border-slate-800 font-medium" data-i18n="nav_contact">Contact</a>
             <div class="mt-4 flex flex-col gap-3">
                 <select id="langSwitcherMobile" aria-label="Language"
-                    class="bg-gray-800 text-white border border-gray-600 rounded-lg py-3 px-3 w-full outline-none focus:ring-2 focus:ring-odoo appearance-none">
+                    class="bg-slate-800 text-white border border-slate-600 rounded-lg min-h-[48px] py-3 px-3.5 w-full appearance-none">
                     <option value="az">Azərbaycan</option>
                     <option value="en">English</option>
                     <option value="ru">Русский</option>
                 </select>
                 <a href="#contact"
-                    class="bg-odoo hover:bg-odoo-dark text-white px-5 py-3 rounded-lg font-semibold text-sm transition-all w-full text-center shadow-md shadow-odoo/20"
+                    class="bg-odoo hover:bg-odoo-dark text-white px-5 py-3.5 rounded-lg font-semibold text-sm transition-all w-full text-center shadow-md shadow-odoo/20"
                     data-i18n="nav_cta">Get Started</a>
+                <a href="https://wa.me/994775755272?text=Hello%20CoreBase%20Solutions%21" target="_blank" rel="noopener noreferrer" data-track="whatsapp_click"
+                    class="btn-whatsapp inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg font-semibold text-sm w-full text-center">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.59 5.95L0 24l6.33-1.66a11.84 11.84 0 005.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8h-.01a9.87 9.87 0 01-5.04-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.86 9.86 0 01-1.51-5.26c0-5.45 4.44-9.89 9.91-9.89 2.65 0 5.13 1.03 7 2.9a9.83 9.83 0 012.9 7c0 5.45-4.44 9.89-9.89 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35z"/>
+</svg>
+                    <span data-i18n="contact_whatsapp_btn">Chat on WhatsApp</span>
+                </a>
             </div>
         </div>
     </nav>
 
     <!-- Main Content -->
-    <main class="flex-grow overflow-x-hidden">
+    <main id="main-content" class="flex-grow overflow-x-hidden">
 
         <!-- ========== HERO SECTION ========== -->
         <section class="relative bg-navy text-white overflow-hidden py-16 sm:py-28 lg:py-36 wave-divider">
@@ -185,7 +196,7 @@
                         </svg>
                     </a>
                     <a href="https://wa.me/994775755272?text=Hello%20CoreBase%20Solutions%21%20I%20would%20like%20a%20consultation." target="_blank" rel="noopener noreferrer" data-track="whatsapp_click"
-                        class="inline-flex items-center justify-center gap-2 px-7 py-4 text-base font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-lg shadow-emerald-600/20 transition-all duration-300 transform hover:-translate-y-1">
+                        class="btn-whatsapp inline-flex items-center justify-center gap-2 px-7 py-4 text-base font-semibold rounded-xl shadow-lg transform hover:-translate-y-1">
                         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.59 5.95L0 24l6.33-1.66a11.84 11.84 0 005.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8h-.01a9.87 9.87 0 01-5.04-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.86 9.86 0 01-1.51-5.26c0-5.45 4.44-9.89 9.91-9.89 2.65 0 5.13 1.03 7 2.9a9.83 9.83 0 012.9 7c0 5.45-4.44 9.89-9.89 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35z"/>
 </svg>
@@ -490,12 +501,20 @@
                         </div>
                     </div>
                     <div class="p-5 sm:p-10">
-                        <div id="formSuccess"
-                            class="hidden mb-6 p-4 bg-green-50 text-green-700 border border-green-200 rounded-xl flex items-center">
-                            <svg class="w-5 h-5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <div id="formSuccess" role="status" aria-live="polite"
+                            class="hidden mb-6 p-4 bg-green-50 text-green-800 border border-green-200 rounded-xl flex items-center">
+                            <svg class="w-5 h-5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
                             </svg>
                             <span data-i18n="contact_success">Thank you! Your request has been received and we will contact you shortly.</span>
+                        </div>
+
+                        <div id="formError" role="alert" aria-live="assertive"
+                            class="hidden mb-6 p-4 bg-red-50 text-red-800 border border-red-200 rounded-xl flex items-center">
+                            <svg class="w-5 h-5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                            </svg>
+                            <span data-i18n="contact_error">There was an error submitting the form. Please try again or reach us via WhatsApp.</span>
                         </div>
 
                         <form id="contactForm" class="space-y-6">
@@ -529,7 +548,7 @@
                             <p class="text-center text-sm text-gray-500 mb-4" data-i18n="contact_or_direct">Or reach us directly:</p>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <a href="https://wa.me/994775755272?text=Hello%20CoreBase%20Solutions%21%20I%20would%20like%20a%20consultation." target="_blank" rel="noopener noreferrer" data-track="whatsapp_click"
-                                    class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition-all shadow-md shadow-emerald-600/20">
+                                    class="btn-whatsapp inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl font-semibold text-sm shadow-md">
                                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.59 5.95L0 24l6.33-1.66a11.84 11.84 0 005.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8h-.01a9.87 9.87 0 01-5.04-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.86 9.86 0 01-1.51-5.26c0-5.45 4.44-9.89 9.91-9.89 2.65 0 5.13 1.03 7 2.9a9.83 9.83 0 012.9 7c0 5.45-4.44 9.89-9.89 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35z"/>
 </svg>
@@ -627,14 +646,14 @@
                     </div>
                     <div class="flex space-x-3 mt-5">
                         <a href="https://www.instagram.com/corebase.az" target="_blank" rel="noopener noreferrer" aria-label="Instagram"
-                            class="w-9 h-9 rounded-lg bg-navy-light flex items-center justify-center hover:bg-odoo hover:text-white transition-all duration-300 text-gray-400">
-                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            class="w-11 h-11 rounded-lg bg-navy-light flex items-center justify-center hover:bg-odoo hover:text-white transition-all duration-300 text-gray-300">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path fill-rule="evenodd" d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.416 1.363.465 2.427.048 1.067.06 1.407.06 4.123v.08c0 2.643-.012 2.987-.06 4.043-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.416-2.427.465-1.067.048-1.407.06-4.123.06h-.08c-2.643 0-2.987-.012-4.043-.06-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.416-1.363-.465-2.427-.047-1.024-.06-1.379-.06-3.808v-.63c0-2.43.013-2.784.06-3.808.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 015.45 2.525c.636-.247 1.363-.416 2.427-.465C8.901 2.013 9.256 2 11.685 2h.63zm-.081 1.802h-.468c-2.456 0-2.784.011-3.807.058-.975.045-1.504.207-1.857.344-.467.182-.8.398-1.15.748-.35.35-.566.683-.748 1.15-.137.353-.3.882-.344 1.857-.047 1.023-.058 1.351-.058 3.807v.468c0 2.456.011 2.784.058 3.807.045.975.207 1.504.344 1.857.182.466.399.8.748 1.15.35.35.683.566 1.15.748.353.137.882.3 1.857.344 1.054.048 1.37.058 4.041.058h.08c2.597 0 2.917-.01 3.96-.058.976-.045 1.505-.207 1.858-.344.466-.182.8-.398 1.15-.748.35-.35.566-.683.748-1.15.137-.353.3-.882.344-1.857.048-1.055.058-1.37.058-4.041v-.08c0-2.597-.01-2.917-.058-3.96-.045-.976-.207-1.505-.344-1.858a3.097 3.097 0 00-.748-1.15 3.098 3.098 0 00-1.15-.748c-.353-.137-.882-.3-1.857-.344-1.023-.047-1.351-.058-3.807-.058zM12 6.865a5.135 5.135 0 110 10.27 5.135 5.135 0 010-10.27zm0 1.802a3.333 3.333 0 100 6.666 3.333 3.333 0 000-6.666zm5.338-3.205a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z" clip-rule="evenodd"></path>
                             </svg>
                         </a>
                         <a href="https://www.linkedin.com/company/corebase-az/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"
-                            class="w-9 h-9 rounded-lg bg-navy-light flex items-center justify-center hover:bg-odoo hover:text-white transition-all duration-300 text-gray-400">
-                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            class="w-11 h-11 rounded-lg bg-navy-light flex items-center justify-center hover:bg-odoo hover:text-white transition-all duration-300 text-gray-300">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path fill-rule="evenodd" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" clip-rule="evenodd"></path>
                             </svg>
                         </a>
@@ -642,14 +661,21 @@
                 </div>
             </div>
 
-            <div class="border-t border-gray-800 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
-                <p class="text-sm text-gray-500" data-i18n="footer_text">© 2026 CoreBase Solutions. All rights reserved.</p>
-                <p class="text-sm text-gray-500">
+            <div class="border-t border-slate-800 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <p class="text-sm text-gray-300" data-i18n="footer_text">© 2026 CoreBase Solutions. All rights reserved.</p>
+                <p class="text-sm text-gray-300">
                     <span data-i18n="footer_in_baku">Baku, Azerbaijan</span>
                 </p>
             </div>
         </div>
     </footer>
+
+    <!-- Back to Top Button -->
+    <button id="backToTop" type="button" aria-label="Back to top" class="back-to-top">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"></path>
+        </svg>
+    </button>
 
     <!-- Floating WhatsApp Quick Contact -->
     <a href="https://wa.me/994775755272?text=Hello%20CoreBase%20Solutions%21%20I%20would%20like%20a%20consultation." target="_blank" rel="noopener noreferrer" data-track="whatsapp_click" aria-label="Chat on WhatsApp" class="whatsapp-float">
