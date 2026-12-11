@@ -1,6 +1,6 @@
 const CONTACT_API_URL = 'https://corebase-backend-3wgk.onrender.com/api/contact';
 const TRACK_API_BASE = 'https://corebase-backend-3wgk.onrender.com';
-const SUPPORTED_LANGS = ['az', 'en', 'ru'];
+const SUPPORTED_LANGS = ['az', 'en', 'ru', 'tr'];
 
 document.addEventListener('DOMContentLoaded', () => {
     const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -291,7 +291,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const wordsByLang = {
             en: ['Odoo ERP & CRM', 'Web & Mobile Apps', 'Cybersecurity', 'Cloud & DevOps', 'AI Automation', 'Data & BI'],
             az: ['Odoo ERP və CRM', 'Veb və Mobil Tətbiqlər', 'Kibertəhlükəsizlik', 'Bulud və DevOps', 'Süni İntellekt', 'Data və BI'],
-            ru: ['Odoo ERP и CRM', 'Веб и мобильные приложения', 'Кибербезопасность', 'Облако и DevOps', 'AI-автоматизация', 'Аналитика и BI']
+            ru: ['Odoo ERP и CRM', 'Веб и мобильные приложения', 'Кибербезопасность', 'Облако и DevOps', 'AI-автоматизация', 'Аналитика и BI'],
+            tr: ['Odoo ERP ve CRM', 'Web ve Mobil Uygulamalar', 'Siber Güvenlik', 'Bulut ve DevOps', 'Yapay Zeka Otomasyonu', 'Veri ve BI']
         };
         let wordIndex = 0;
         let charIndex = 0;
