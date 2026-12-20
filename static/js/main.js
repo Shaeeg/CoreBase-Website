@@ -93,7 +93,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    const rawStaticLang = document.documentElement.dataset.staticLang;
+    const pathLangMatch = window.location.pathname.match(/^\/(ru|tr)(?:\/|$)/i);
+    const rawStaticLang = document.documentElement.dataset.staticLang || (pathLangMatch ? pathLangMatch[1] : '');
     const staticLang = rawStaticLang && SUPPORTED_LANGS.includes(rawStaticLang.toLowerCase())
         ? rawStaticLang.toLowerCase()
         : null;
@@ -427,7 +428,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- Localization (i18n) ---
     const langSwitcher = document.getElementById('langSwitcher');
     const langSwitcherMobile = document.getElementById('langSwitcherMobile');
-    const rootPrefix = document.documentElement.dataset.root || '';
+    const rootPrefix = document.documentElement.dataset.root !== undefined
+        ? document.documentElement.dataset.root
+        : (/^\/(ru|tr|services)\//i.test(window.location.pathname) ? '../' : '');
     let activeTranslations = {};
 
     let currentLang = initialLang;
