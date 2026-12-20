@@ -93,11 +93,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    const rawStaticLang = document.documentElement.dataset.staticLang;
+    const staticLang = rawStaticLang && SUPPORTED_LANGS.includes(rawStaticLang.toLowerCase())
+        ? rawStaticLang.toLowerCase()
+        : null;
+
     function resolveInitialLang() {
         const rawUrlLang = new URLSearchParams(window.location.search).get('lang');
         const urlLang = rawUrlLang ? rawUrlLang.toLowerCase() : null;
         if (urlLang && SUPPORTED_LANGS.includes(urlLang)) {
             return urlLang;
+        }
+        if (staticLang) {
+            return staticLang;
         }
         try {
             const saved = localStorage.getItem('corebase_lang');
@@ -185,7 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const currentFile = window.location.pathname.split('/').pop() || 'index.html';
     navLinks.forEach(link => {
         const rawHref = link.getAttribute('href') || '';
-        const cleanHref = rawHref.split('#')[0].replace(/^\.\.\//, '') || 'index.html';
+        const cleanHref = rawHref.split('#')[0].split('?')[0].replace(/^\.\.\//, '') || 'index.html';
         if (isServiceSubpage && cleanHref === 'services.html') {
             link.classList.add('active');
             link.setAttribute('aria-current', 'page');
@@ -486,7 +494,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    loadTranslations(currentLang);
+    if (staticLang && currentLang === staticLang) {
+        // Page HTML is already statically rendered in this language — avoid redundant fetch/overwrite
+        try {
+            localStorage.setItem('corebase_lang', currentLang);
+        } catch (error) {
+            // localStorage unavailable — ignore
+        }
+    } else {
+        loadTranslations(currentLang);
+    }
 
     const handleLangChange = (e) => {
         loadTranslations(e.target.value);
