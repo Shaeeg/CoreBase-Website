@@ -101,7 +101,7 @@ CoreBase-Website/
   - `CONTACT_API_URL = 'https://corebase-backend-3wgk.onrender.com/api/contact'`
   - `TRACK_API_BASE = 'https://corebase-backend-3wgk.onrender.com'`
 - **Honeypot:** Contact form includes a hidden `#website` field; bots that fill it receive a silent fake success without touching Odoo.
-- **GTM event:** Successful contact form submission pushes `{ event: 'contact_form_success' }` to `window.dataLayer`.
+- **GTM & Google Ads conversion tracking:** All public HTML pages include the Google tag (`gtag.js`) for `AW-18567471707` inside `<head>` while keeping `window.dataLayer` intact. Successful `#contactForm` submissions (`response.ok && result.success`) push `{ event: 'contact_form_success' }` to `window.dataLayer` and fire a guarded `window.gtag('event', 'conversion', { send_to: 'AW-18567471707/--xCCJq_4rUdENvE1JVF', value: 1.0, currency: 'USD' })`.
 - **Anonymous tracking:** Uses a random UUID in `localStorage` (`corebase_vid`) with `navigator.sendBeacon` to `/api/track/pageview` and `/api/track/click` (auto-tracks `tel:`, `mailto:`, and `[data-track]` clicks).
 
 ---
